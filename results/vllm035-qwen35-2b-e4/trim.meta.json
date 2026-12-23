@@ -1,0 +1,23 @@
+{
+  "experiment": "trim",
+  "label": "vllm035-qwen35-2b-e4",
+  "model": "Qwen/Qwen3.5-2B",
+  "server_version": "0.35.0",
+  "nonce": "47ac4cdb",
+  "started": "2026-12-17T10:31:52-0700",
+  "calls": 80,
+  "sessions": 1,
+  "head_prompt_tokens": 3315,
+  "head_cached_tokens": 2880,
+  "note": "vllm serve Qwen/Qwen3.5-2B --max-model-len 16384 --gpu-memory-utilization 0.80 --enable-prompt-tokens-details --enforce-eager --language-model-only; client on the same host, one request at a time",
+  "shape": {
+    "system_words": 1600,
+    "n_tools": 10,
+    "tool_words": 60,
+    "entry_words": 50,
+    "entries_per_call": 4,
+    "state_words": 350,
+    "cap": 40,
+    "batch": 20
+  }
+}

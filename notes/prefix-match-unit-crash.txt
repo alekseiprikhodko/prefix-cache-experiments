@@ -1,0 +1,45 @@
+vLLM 0.35.0, Qwen/Qwen3.5-2B, RTX 4060 Ti 8 GB, 17 December 2026.
+
+Server: vllm serve Qwen/Qwen3.5-2B --max-model-len 16384 --gpu-memory-utilization 0.80 \
+        --enable-prompt-tokens-details --enforce-eager --language-model-only --prefix-match-unit 16
+
+The server starts. The engine dies on the first requests of `run.py all`. The same happens with
+--enable-mamba-shared-prefix-checkpoint added. Engine log, paths shortened:
+
+ERROR 12-17 10:33:54 [core.py:1810] EngineCore encountered a fatal error.
+ERROR 12-17 10:33:54 [core.py:1810] Traceback (most recent call last):
+ERROR 12-17 10:33:54 [core.py:1810]   File "vllm/v1/engine/core.py", line 1794, in run_engine_core
+ERROR 12-17 10:33:54 [core.py:1810]     engine_core.run_busy_loop()
+ERROR 12-17 10:33:54 [core.py:1810]   File "vllm/v1/fault_tolerance/engine_core_sentinel.py", line 568, in run_with_fault_tolerance
+ERROR 12-17 10:33:54 [core.py:1810]     busy_loop_func(self)
+ERROR 12-17 10:33:54 [core.py:1810]   File "vllm/v1/engine/core.py", line 1868, in run_busy_loop
+ERROR 12-17 10:33:54 [core.py:1810]     self._process_engine_step()
+ERROR 12-17 10:33:54 [core.py:1810]   File "vllm/v1/engine/core.py", line 1933, in _process_engine_step
+ERROR 12-17 10:33:54 [core.py:1810]     outputs, model_executed = self.step_fn()
+ERROR 12-17 10:33:54 [core.py:1810]                               ^^^^^^^^^^^^^^
+ERROR 12-17 10:33:54 [core.py:1810]   File "vllm/v1/engine/core.py", line 856, in step_with_batch_queue
+ERROR 12-17 10:33:54 [core.py:1810]     model_output = self._wait_for_output(future)
+ERROR 12-17 10:33:54 [core.py:1810]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-17 10:33:54 [core.py:1810]   File "vllm/v1/engine/core.py", line 754, in _wait_for_output
+ERROR 12-17 10:33:54 [core.py:1810]     return future.result()
+ERROR 12-17 10:33:54 [core.py:1810]            ^^^^^^^^^^^^^^^
+ERROR 12-17 10:33:54 [core.py:1810]   File "vllm/v1/executor/uniproc_executor.py", line 48, in result
+ERROR 12-17 10:33:54 [core.py:1810]     return super().result()
+ERROR 12-17 10:33:54 [core.py:1810]            ^^^^^^^^^^^^^^^^
+ERROR 12-17 10:33:54 [core.py:1810]   File "/usr/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+ERROR 12-17 10:33:54 [core.py:1810]     return self.__get_result()
+ERROR 12-17 10:33:54 [core.py:1810]            ^^^^^^^^^^^^^^^^^^^
+ERROR 12-17 10:33:54 [core.py:1810]   File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+ERROR 12-17 10:33:54 [core.py:1810]     raise self._exception
+ERROR 12-17 10:33:54 [core.py:1810]   File "vllm/v1/executor/uniproc_executor.py", line 44, in result
+ERROR 12-17 10:33:54 [core.py:1810]     output = self.async_output.get_output()
+ERROR 12-17 10:33:54 [core.py:1810]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-17 10:33:54 [core.py:1810]   File "vllm/v1/worker/gpu/async_utils.py", line 196, in get_output
+ERROR 12-17 10:33:54 [core.py:1810]     self.copy_event.synchronize()
+ERROR 12-17 10:33:54 [core.py:1810] torch.AcceleratorError: CUDA error: an illegal memory access was encountered
+ERROR 12-17 10:33:54 [core.py:1810] Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+ERROR 12-17 10:33:54 [core.py:1810] CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+ERROR 12-17 10:33:54 [core.py:1810] For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+ERROR 12-17 10:33:54 [core.py:1810] The CUDA driver logged these messages, which may provide useful details:
+ERROR 12-17 10:33:54 [core.py:1810] Sticky error detected
+ERROR 12-17 10:33:54 [core.py:1810] Returning 700 (CUDA_ERROR_ILLEGAL_ADDRESS) from cuEventSynchronize

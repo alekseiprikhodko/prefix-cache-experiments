@@ -1,0 +1,20 @@
+{
+  "experiment": "tools",
+  "label": "vllm033-qwen3-1.7b",
+  "model": "Qwen/Qwen3-1.7B",
+  "server_version": "0.33.0",
+  "nonce": "de794bc0",
+  "started": "2026-12-07T00:54:04-0600",
+  "cycles": 2,
+  "shape": {
+    "system_words": 1600,
+    "n_tools": 10,
+    "tool_words": 60,
+    "entry_words": 50,
+    "entries_per_call": 2,
+    "state_words": 350,
+    "cap": 40,
+    "batch": 20
+  },
+  "note": "Annotated on 17 December 2026: vLLM 0.33.0, served with --enable-prompt-tokens-details --enforce-eager --max-model-len 16384 --gpu-memory-utilization 0.8; client on a laptop through an SSH tunnel, one request at a time. Token counts are good; timings include the tunnel."
+}

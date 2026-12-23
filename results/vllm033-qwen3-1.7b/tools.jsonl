@@ -1,0 +1,12 @@
+{"step": 1, "cycle": 0, "phase": "static", "prompt_tokens": 5134, "cached_tokens": 5120, "ttft_s": 0.10509325005114079, "total_s": 0.2476250841282308}
+{"step": 2, "cycle": 0, "phase": "static", "prompt_tokens": 5134, "cached_tokens": 5120, "ttft_s": 0.12380883330479264, "total_s": 0.2705327500589192}
+{"step": 3, "cycle": 0, "phase": "static", "prompt_tokens": 5134, "cached_tokens": 5120, "ttft_s": 0.1338907922618091, "total_s": 0.20824225014075637}
+{"step": 4, "cycle": 0, "phase": "dynamic", "prompt_tokens": 5148, "cached_tokens": 1728, "ttft_s": 0.41218595765531063, "total_s": 0.4851027908734977}
+{"step": 5, "cycle": 0, "phase": "dynamic", "prompt_tokens": 5148, "cached_tokens": 1744, "ttft_s": 0.4141806662082672, "total_s": 0.49189912527799606}
+{"step": 6, "cycle": 0, "phase": "dynamic", "prompt_tokens": 5148, "cached_tokens": 1744, "ttft_s": 0.42453916696831584, "total_s": 0.5187443750910461}
+{"step": 7, "cycle": 1, "phase": "static", "prompt_tokens": 5134, "cached_tokens": 5120, "ttft_s": 0.07605445804074407, "total_s": 0.19463750021532178}
+{"step": 8, "cycle": 1, "phase": "static", "prompt_tokens": 5134, "cached_tokens": 5120, "ttft_s": 0.08370545832440257, "total_s": 0.2044814582914114}
+{"step": 9, "cycle": 1, "phase": "static", "prompt_tokens": 5134, "cached_tokens": 5120, "ttft_s": 0.09823495801538229, "total_s": 0.24067045841366053}
+{"step": 10, "cycle": 1, "phase": "dynamic", "prompt_tokens": 5148, "cached_tokens": 1744, "ttft_s": 0.4078627089038491, "total_s": 0.4787526251748204}
+{"step": 11, "cycle": 1, "phase": "dynamic", "prompt_tokens": 5148, "cached_tokens": 1744, "ttft_s": 0.4159860829822719, "total_s": 0.4928766661323607}
+{"step": 12, "cycle": 1, "phase": "dynamic", "prompt_tokens": 5148, "cached_tokens": 1744, "ttft_s": 0.4115721662528813, "total_s": 0.4891053750179708}

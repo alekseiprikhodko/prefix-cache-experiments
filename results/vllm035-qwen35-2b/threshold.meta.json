@@ -1,0 +1,12 @@
+{
+  "experiment": "threshold",
+  "label": "vllm035-qwen35-2b",
+  "model": "Qwen/Qwen3.5-2B",
+  "server_version": "0.35.0",
+  "nonce": "046e3de6",
+  "started": "2026-12-17T10:30:32-0700",
+  "min_words": 100,
+  "max_words": 4000,
+  "step_words": 100,
+  "note": "vllm serve Qwen/Qwen3.5-2B --max-model-len 16384 --gpu-memory-utilization 0.80 --enable-prompt-tokens-details --enforce-eager --language-model-only; client on the same host, one request at a time"
+}
