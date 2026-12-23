@@ -266,6 +266,10 @@ the default left room for 1,633 tokens in the KV cache on this card. llama.cpp:
 `llama-server -m <file>.gguf -c 16384 -np 1 -ngl 99`, with the Q8_0 files from
 `Qwen/Qwen3-1.7B-GGUF` and `unsloth/Qwen3.5-2B-GGUF`.
 
+vLLM served Qwen3.5-2B with `--language-model-only`. SGLang's option of that name
+does not support this model, so there it ran with the vision encoder loaded. The
+prompts are the same within one token.
+
 SGLang leaves the tool definitions out of the prompt when a request has
 `tool_choice: "none"`, which is what `run.py` sends by default: the head-only
 request came out at 1,632 tokens against 3,191. The SGLang runs above use

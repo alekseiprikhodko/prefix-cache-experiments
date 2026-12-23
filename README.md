@@ -75,7 +75,7 @@ that reject `max_tokens` or `temperature`.
 
 ## Commands behind each table
 
-All with `--base-url http://localhost:8000/v1 --cache-salt`.
+The vLLM rows all have `--base-url http://localhost:8000/v1 --cache-salt`.
 
 | Results | Command |
 |---|---|
@@ -86,9 +86,9 @@ All with `--base-url http://localhost:8000/v1 --cache-salt`.
 | Long entries (`-big`) | `run.py trim --policies fifo,bulk --entry-words 400 --cap 20 --batch 10 --calls 40 --sessions 3` |
 | System prompt length, hybrid model (`-sys1500` to `-sys2000`) | `run.py trim --policies bulk --calls 80 --sessions 1 --system-words 1500` (and 1700, 1800, 1900, 2000) |
 | Short state message, hybrid model (`-state100`) | `run.py trim --policies bulk --calls 80 --sessions 1 --state-words 100` |
-| Retention option alone (`-ret`, `-ret-batch10`, `-sys1800-ret`, `-sys1900-ret`) | the same commands against a server started with `--prefix-cache-retention-interval 576` |
-| Chunked prefill alone (`-sys1800-chunk`) | server started with `--max-num-batched-tokens 576` |
-| Chunked prefill with retention (`-chunk-ret`, `-sys1800-chunk-ret`) | server started with `--max-num-batched-tokens 576 --prefix-cache-retention-interval 576` |
+| Retention option alone (`-ret`, `-ret-batch10`, `-sys1800-ret`, `-sys1900-ret`) | `run.py trim --sessions 1` for `-ret`, the commands above for the other three, against a server started with `--prefix-cache-retention-interval 576` |
+| Chunked prefill alone (`-sys1800-chunk`) | the `-sys1800` command, server started with `--max-num-batched-tokens 576` |
+| Chunked prefill with retention (`-chunk-ret`, `-sys1800-chunk-ret`) | `run.py trim --sessions 1` for `-chunk-ret` and the `-sys1800` command, server started with `--max-num-batched-tokens 576 --prefix-cache-retention-interval 576` |
 | SGLang 1.0.1 (`sglang101-qwen3-1.7b`, `sglang101-qwen35-2b`) | `run.py trim --sessions 3 --no-tokenize --tool-choice auto`, without `--cache-salt`; server flags in section 8 of RESULTS.md |
 | llama.cpp 1.2.0 (`llamacpp120-qwen3-1.7b`, `llamacpp120-qwen35-2b`) | `run.py trim --sessions 3 --no-tokenize`, without `--cache-salt` |
 | llama.cpp 1.2.0 with KV shifting (`-reuse256`) | `run.py trim --policies fifo,bulk --sessions 3 --no-tokenize` against `llama-server --cache-reuse 256` |

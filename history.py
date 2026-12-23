@@ -12,7 +12,7 @@ class History:
     at once, so prompts built from it stay append-only between two cuts.
 
     Entries are message dicts in the Chat Completions format. A group of tool
-    results must be smaller than `cap - batch`, or a cut could swallow the newest
+    results must be no larger than `cap - batch`, or a cut could swallow the newest
     entries; the assert in `_cut` catches that case.
     """
 
