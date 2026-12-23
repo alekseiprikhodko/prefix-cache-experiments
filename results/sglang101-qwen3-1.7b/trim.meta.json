@@ -1,0 +1,24 @@
+{
+  "experiment": "trim",
+  "label": "sglang101-qwen3-1.7b",
+  "model": "Qwen/Qwen3-1.7B",
+  "server_version": null,
+  "nonce": "0f5f0f33",
+  "started": "2026-12-23T14:07:35-0700",
+  "calls": 60,
+  "sessions": 3,
+  "head_prompt_tokens": 3191,
+  "head_cached_tokens": 3190,
+  "note": "SGLang 1.0.1, launch_server --enable-cache-report --context-length 16384 --attention-backend triton --sampling-backend pytorch --mem-fraction-static 0.76; tool_choice auto (SGLang leaves tool definitions out of the prompt for none); RTX 4060 Ti 8 GB; client on the same machine",
+  "tool_choice": "auto",
+  "shape": {
+    "system_words": 1600,
+    "n_tools": 10,
+    "tool_words": 60,
+    "entry_words": 50,
+    "entries_per_call": 2,
+    "state_words": 350,
+    "cap": 40,
+    "batch": 20
+  }
+}

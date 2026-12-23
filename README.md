@@ -51,11 +51,27 @@ per-run salt to every request, a vLLM option that keeps one run from hitting
 blocks left by another; leave it off for other servers. Qwen3.5-2B was served
 with `--language-model-only` added.
 
-I have only run the scripts against vLLM and the mock. For another
-OpenAI-compatible server pass `--no-tokenize` (the exact shared-prefix column
-needs vLLM's `/tokenize` route) and, for a hosted API, `--api-key-env
-NAME_OF_ENV_VAR`. Expect to adjust `client.py` for servers that reject
-`max_tokens` or `temperature`.
+All four experiments have run against vLLM and the mock. The `trim` experiment
+has also run against SGLang 1.0.1 and llama.cpp 1.2.0 (section 8 of RESULTS.md).
+For a server other than vLLM pass `--no-tokenize` (the exact shared-prefix column
+needs vLLM's `/tokenize` route) and leave `--cache-salt` off:
+
+```bash
+python -m sglang.launch_server --model-path Qwen/Qwen3-1.7B --enable-cache-report --context-length 16384
+python run.py trim --base-url http://localhost:30000/v1 --label my-sglang-run --sessions 3 --no-tokenize --tool-choice auto
+```
+
+```bash
+llama-server -m Qwen3-1.7B-Q8_0.gguf -c 16384 -np 1 -ngl 99 --port 8091
+python run.py trim --base-url http://localhost:8091/v1 --label my-llamacpp-run --sessions 3 --no-tokenize
+```
+
+SGLang reports cached tokens only with `--enable-cache-report`, and it leaves the
+tool definitions out of the prompt when a request has `tool_choice: "none"`, the
+default here, so pass `--tool-choice auto`. Add `--cache-reuse 256` to
+`llama-server` to let it shift cached chunks to a new position. For a hosted API
+add `--api-key-env NAME_OF_ENV_VAR`. Expect to adjust `client.py` for servers
+that reject `max_tokens` or `temperature`.
 
 ## Commands behind each table
 
@@ -73,6 +89,9 @@ All with `--base-url http://localhost:8000/v1 --cache-salt`.
 | Retention option alone (`-ret`, `-ret-batch10`, `-sys1800-ret`, `-sys1900-ret`) | the same commands against a server started with `--prefix-cache-retention-interval 576` |
 | Chunked prefill alone (`-sys1800-chunk`) | server started with `--max-num-batched-tokens 576` |
 | Chunked prefill with retention (`-chunk-ret`, `-sys1800-chunk-ret`) | server started with `--max-num-batched-tokens 576 --prefix-cache-retention-interval 576` |
+| SGLang 1.0.1 (`sglang101-qwen3-1.7b`, `sglang101-qwen35-2b`) | `run.py trim --sessions 3 --no-tokenize --tool-choice auto`, without `--cache-salt`; server flags in section 8 of RESULTS.md |
+| llama.cpp 1.2.0 (`llamacpp120-qwen3-1.7b`, `llamacpp120-qwen35-2b`) | `run.py trim --sessions 3 --no-tokenize`, without `--cache-salt` |
+| llama.cpp 1.2.0 with KV shifting (`-reuse256`) | `run.py trim --policies fifo,bulk --sessions 3 --no-tokenize` against `llama-server --cache-reuse 256` |
 
 The `vllm033-*` directories are the first set of runs, on vLLM 0.33.0. The eight
 runs made on 7 December 2026 (`vllm033-qwen3-1.7b`, `vllm033-qwen35-2b`, and

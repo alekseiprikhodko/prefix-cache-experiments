@@ -4,6 +4,9 @@ Every number below comes from the `.jsonl` files under `results/`. `python
 analyze.py <label>` reprints the per-run tables, and the README lists the
 command behind each run.
 
+Sections 1 to 7 are vLLM on one GPU. Section 8 repeats the main experiment on
+SGLang 1.0.1 and llama.cpp 1.2.0.
+
 ## Setup
 
 | | |
@@ -188,9 +191,91 @@ sequence the server has never seen.
 | Qwen3-1.7B | 1 ms + 83 ms per 1,000 tokens | 41 to 47 ms | 88% |
 | Qwen3.5-2B | 9 ms + 75 ms per 1,000 tokens | 52 to 57 ms | 84% |
 
+## 8. The same sessions on SGLang and llama.cpp
+
+Runs of 23 December 2026: the `trim` experiment with the default sizes, 3 sessions
+of 60 calls per policy, figures for calls 21 to 60. SGLang 1.0.1 ran on the same
+GPU as vLLM. llama.cpp 1.2.0 (`llama-server`) ran on an Apple M1 Max from 8-bit
+GGUF files (Q8_0). Token counts do not depend on the machine or the weights'
+precision, timings do, and the laptop was busy with other work, so llama.cpp's
+timings are not quoted. A hit "reaches the history" when the cached count exceeds
+the static head.
+
+These runs have no cache salt. Every history entry and state message is generated
+from the session id, so two sessions share the static head and nothing after it.
+
+| Qwen3-1.7B | FIFO: cached share | FIFO: hit reaches the history | Batches of 20: cached share | Batches of 20: hit reaches the history |
+|---|---|---|---|---|
+| vLLM 0.35.0 | 52.3% | 0 of 120 | 87.8% | 108 of 120 |
+| SGLang 1.0.1 | 53.2% | 0 of 120 | 88.4% | 108 of 120 |
+| llama.cpp 1.2.0, without `--cache-reuse` | 53.2% | 0 of 120 | 88.4% | 108 of 120 |
+| llama.cpp 1.2.0, `--cache-reuse 256` | 91.5% | 120 of 120 | 90.6% | 120 of 120 |
+
+Without `--cache-reuse` all three engines match from the first token only. Two
+consecutive FIFO prompts share their first 3,188 or 3,189 tokens. SGLang and
+llama.cpp report that number, and vLLM reports it rounded down to a 64-token
+block (3,136), which is the whole difference in the cached share. On SGLang the
+median time to first token was 349 ms under FIFO and 91 ms under batches of 20,
+with the attention and sampling kernels listed below, which are not its defaults.
+
+`--cache-reuse N` makes llama-server look for chunks of at least N tokens that
+are in its cache at another position and shift them. Under FIFO it then processes
+only the two new entries and the state message: 513 tokens per call against 2,810
+without the flag. The call right after a batch cut reuses the surviving history
+too, so with the flag FIFO does slightly better than batches and there is nothing
+for batching to fix. The option is off by default (`--cache-reuse 0`). The model's
+output was not compared with and without it.
+
+| Qwen3.5-2B (hybrid) | FIFO: cached share | FIFO: hit reaches the history | Batches of 20: cached share | Batches of 20: hit reaches the history |
+|---|---|---|---|---|
+| vLLM 0.35.0 | 47.0% | 0 of 120 | 83.6% | 108 of 120 |
+| SGLang 1.0.1 | 52.0% | 0 of 120 | 78.0% | 96 of 120 |
+| llama.cpp 1.2.0, without `--cache-reuse` | 52.6% | 0 of 120 | 87.0% | 108 of 120 |
+| llama.cpp 1.2.0, `--cache-reuse 256` | 52.6% | 0 of 120 | 87.1% | 108 of 120 |
+
+On the hybrid model llama-server turns the option off when it loads the model and
+logs `cache_reuse is not supported by this context, it will be disabled`, so the
+last row is a second run of the configuration above it. The linear-attention layers keep one running
+state and no per-token entries, so there is nothing in them to shift.
+
+This is one layout per engine, and section 3 shows that on vLLM the number of
+calls a cut costs changes with the layout. In this layout:
+
+- SGLang (`hybrid_cache_checkpoints_level` 2 and `mamba_track_interval` 256, its
+  defaults) reported no cached tokens on the first call after every cut and
+  3,264 on the second, which is the head rounded down to a multiple of 64, like
+  every cached count it reported for this model. A cut cost two calls, and the
+  first of them reprocessed the head as well: 12 of 120 calls with no cached
+  tokens. Under FIFO it reported no cached tokens on call 21 of each session, the
+  first call after the history reaches the cap, and 3,264 on every call after
+  that.
+- llama.cpp resumes from saved copies of the state, which it calls context
+  checkpoints (`--ctx-checkpoints 32`, the default). Call 21 of each session had
+  no cached tokens under both policies. After that a batch cut cost one call,
+  which resumed from the head (3,302 tokens), and FIFO resumed from the head on
+  every call.
+
+I have not traced in either engine's code why call 21 starts from nothing.
+
+Server commands. SGLang: `python -m sglang.launch_server --model-path <model>
+--enable-cache-report --context-length 16384 --attention-backend triton
+--sampling-backend pytorch --mem-fraction-static 0.76` (0.82 and
+`--max-running-requests 4` for Qwen3.5-2B). The two backend flags avoid kernels
+that need a CUDA compiler at startup, and the memory fraction is raised because
+the default left room for 1,633 tokens in the KV cache on this card. llama.cpp:
+`llama-server -m <file>.gguf -c 16384 -np 1 -ngl 99`, with the Q8_0 files from
+`Qwen/Qwen3-1.7B-GGUF` and `unsloth/Qwen3.5-2B-GGUF`.
+
+SGLang leaves the tool definitions out of the prompt when a request has
+`tool_choice: "none"`, which is what `run.py` sends by default: the head-only
+request came out at 1,632 tokens against 3,191. The SGLang runs above use
+`--tool-choice auto`, which gives the same prompt as on the other two engines,
+within one token per call.
+
 ## What these runs establish, and what they do not
 
-They establish the mechanism on one engine, in two versions: with a prefix cache
+They establish the mechanism on vLLM in two versions, and its core (section 8)
+on SGLang and on llama.cpp without `--cache-reuse`: with a prefix cache
 that matches from the first token, FIFO trimming reuses the static head and
 nothing else, and batch trimming restores the hit on a predictable share of
 calls, with one more lost call per cut on a hybrid model when a block boundary
@@ -199,5 +284,5 @@ falls badly, and more when less than a block of history survives the cut.
 They do not establish anything about hosted APIs (none was run), about behaviour
 under load (one client; eviction never removed a block the next call needed,
 except possibly the six calls in section 3), about latency on other models or
-machines, about other engines, or about real agent traffic, where entry sizes
+machines, about engines other than these three, or about real agent traffic, where entry sizes
 vary and the model's own output is part of the history.

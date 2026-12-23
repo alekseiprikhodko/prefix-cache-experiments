@@ -22,12 +22,15 @@ class CallResult:
 
 class Endpoint:
     def __init__(self, base_url: str, model: str | None = None, api_key: str = "EMPTY",
-                 cache_salt: bool = False, timeout: float = 300.0):
+                 cache_salt: bool = False, timeout: float = 300.0, tool_choice: str = "none"):
         self.base_url = base_url.rstrip("/")
         self.client = OpenAI(base_url=self.base_url, api_key=api_key, timeout=timeout)
         self.model = model or self.client.models.list().data[0].id
         # vLLM extension: requests with different salts never share cache blocks.
         self.cache_salt = cache_salt
+        # "none" keeps the model from calling a tool. SGLang leaves the tool definitions
+        # out of the prompt for "none", so runs against it use "auto".
+        self.tool_choice = tool_choice
         self._http = httpx.Client(timeout=timeout)
 
     def call(self, messages: list[dict], tools: list[dict] | None = None, *,
@@ -36,7 +39,7 @@ class Endpoint:
                       temperature=0, stream=True, stream_options={"include_usage": True})
         if tools:
             kwargs["tools"] = tools
-            kwargs["tool_choice"] = "none"
+            kwargs["tool_choice"] = self.tool_choice
         if salt is not None and self.cache_salt:
             kwargs["extra_body"] = {"cache_salt": salt}
         t0 = time.perf_counter()

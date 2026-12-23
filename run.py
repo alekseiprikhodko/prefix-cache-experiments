@@ -56,6 +56,8 @@ def meta(args, ep: Endpoint, shape: w.Shape | None = None, **extra) -> dict:
          "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), **extra}
     if args.note:
         m["note"] = args.note
+    if args.tool_choice != "none":
+        m["tool_choice"] = args.tool_choice
     if shape is not None:
         m["shape"] = asdict(shape)
     return m
@@ -169,6 +171,9 @@ def main(argv=None):
     ap.add_argument("--nonce", default=None, help="reuse to repeat a run byte for byte")
     ap.add_argument("--note", default=None,
                     help="free text stored in the run's meta.json, e.g. the server's flags")
+    ap.add_argument("--tool-choice", default="none", choices=["none", "auto"],
+                    help="sent with the tool list; use auto for SGLang, which drops the "
+                         "tool definitions from the prompt for none")
     ap.add_argument("--no-tokenize", dest="tokenize", action="store_false",
                     help="skip /tokenize (vLLM route) and the exact shared-prefix column")
     g = ap.add_argument_group("workload (sizes in words)")
@@ -197,7 +202,8 @@ def main(argv=None):
     key = os.environ.get(args.api_key_env, "") if args.api_key_env else "EMPTY"
     if args.api_key_env and not key:
         sys.exit(f"environment variable {args.api_key_env} is empty")
-    ep = Endpoint(args.base_url, args.model, key, cache_salt=args.cache_salt)
+    ep = Endpoint(args.base_url, args.model, key, cache_salt=args.cache_salt,
+                  tool_choice=args.tool_choice)
     print(f"{args.label}: model {ep.model}, nonce {args.nonce}")
     names = list(EXPERIMENTS) if args.experiment == "all" else [args.experiment]
     for name in names:

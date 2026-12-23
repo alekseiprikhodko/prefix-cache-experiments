@@ -1,0 +1,23 @@
+{
+  "experiment": "trim",
+  "label": "llamacpp120-qwen35-2b-reuse256",
+  "model": "Qwen3.5-2B-Q8_0",
+  "server_version": null,
+  "nonce": "8ed43332",
+  "started": "2026-12-23T15:13:45-0600",
+  "calls": 60,
+  "sessions": 3,
+  "head_prompt_tokens": 3313,
+  "head_cached_tokens": 3309,
+  "note": "llama.cpp 1.2.0 (b13368-7b923e60a, Homebrew), llama-server -c 16384 -np 1 -ngl 99, Metal, Apple M1 Max; --cache-reuse 256",
+  "shape": {
+    "system_words": 1600,
+    "n_tools": 10,
+    "tool_words": 60,
+    "entry_words": 50,
+    "entries_per_call": 2,
+    "state_words": 350,
+    "cap": 40,
+    "batch": 20
+  }
+}
