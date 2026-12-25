@@ -21,7 +21,7 @@ SGLang 1.0.1 and llama.cpp 1.2.0.
 
 Time to first token is measured at the client, from sending the request to the
 first streamed token. In the runs of 17 December the gap between the first token
-and the end of the 8-token reply never drops below 104 ms. In the runs of
+and the end of the 8-token reply never drops below 100 ms. In the runs of
 7 December it drops below 20 ms on 28 of 120 FIFO calls of the main run: the
 tunnel sometimes delivered the first token together with the last. Timings from
 7 December are therefore not quoted anywhere below.

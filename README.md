@@ -1,7 +1,9 @@
 # Prefix-cache experiments
 
-Scripts and raw results that measure, call by call, where a prefix-cache hit
-ends when an agent trims its history, on an OpenAI-compatible server.
+Scripts and raw results behind the write-up
+[A sliding-window history breaks your agent's prefix cache](https://alekseiprikhodko.substack.com/p/a-sliding-window-history-breaks-your).
+They measure, call by call, where a prefix-cache hit ends when an agent trims its
+history, on an OpenAI-compatible server.
 
 A prefix cache matches a request from its first token. An agent that keeps its
 history under a cap by dropping the oldest entry each time a new one arrives
@@ -10,8 +12,9 @@ head. Dropping a batch of entries at once leaves the history unchanged between
 two cuts, and the hit reaches into the history on every call except the one
 right after a cut (more than one on a hybrid model, depending on prompt layout).
 
-The numbers are in [RESULTS.md](RESULTS.md). The write-up is not out yet; I will
-link it here when it is.
+The numbers are in [RESULTS.md](RESULTS.md), a copy of the write-up is in
+[ARTICLE.md](ARTICLE.md), and `python check_article.py` recomputes every number in
+the write-up from the raw results.
 
 ## Experiments
 
@@ -147,4 +150,5 @@ call.
 | `mock_server.py` | OpenAI-compatible stand-in with a block-hash prefix cache |
 | `selfcheck.py` | Runs everything against the mock and asserts the expected behaviour |
 | `rule_check.py` | Checks two rules for the cached-token count against every call of every run |
+| `check_article.py` | Recomputes every number and quoted log row of `ARTICLE.md` from the results |
 | `notes/` | The engine traceback from the `--prefix-match-unit 16` crash |
