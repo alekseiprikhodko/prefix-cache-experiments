@@ -10,6 +10,10 @@ saved   the largest saved-state position inside the shared prefix, where a state
         linear-attention or Mamba layers, see `_mamba_block_aligned_split`)
 
 The block size is taken from the data: the greatest common divisor of the cached counts.
+
+Both rules need the exact shared prefix of each request, which `run.py` records only
+when the server has vLLM's `/tokenize` route. Runs made with `--no-tokenize` (SGLang,
+llama.cpp) are listed as skipped.
 """
 from __future__ import annotations
 
@@ -23,9 +27,11 @@ from pathlib import Path
 RESULTS = Path(__file__).parent / "results"
 
 
-def check(label: str) -> dict:
+def check(label: str) -> dict | None:
     d = RESULTS / label
     rows = [json.loads(line) for line in (d / "trim.jsonl").read_text().splitlines()]
+    if any(r.get("shared_prefix_tokens") is None for r in rows):
+        return None
     meta = json.loads((d / "trim.meta.json").read_text())
     block = reduce(math.gcd, [r["cached_tokens"] for r in rows if r["cached_tokens"] > 0])
     sessions = collections.defaultdict(list)
@@ -66,6 +72,9 @@ def main():
     print(f"{'run':38s} {'block':>5s} {'calls':>5s} {'plain wrong':>11s} {'saved wrong':>11s}")
     for label in labels:
         c = check(label)
+        if c is None:
+            print(f"{label:38s} skipped: no shared-prefix column (run made with --no-tokenize)")
+            continue
         print(f"{c['label']:38s} {c['block']:5d} {c['calls']:5d} {c['plain_wrong']:11d} {c['saved_wrong']:11d}")
 
 
